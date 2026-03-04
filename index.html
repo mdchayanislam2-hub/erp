@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>এন্টারপ্রাইজ ডাটাবেস সফটওয়্যার - ২০২৬</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        .sidebar {
+            transition: all 0.3s;
+            width: 250px;
+        }
+
+        .sidebar.closed {
+            width: 0;
+            overflow: hidden;
+        }
+
+        .login-screen {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        .table-container {
+            max-height: calc(100vh - 250px);
+            overflow-y: auto;
+        }
+
+        /* প্রফেশনাল ERP টেবিল ডিজাইন */
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        th {
+            position: sticky;
+            top: 0;
+            background: #f8fafc;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-slate-100">
+
+    <!-- লগইন স্ক্রিন -->
+    <div id="loginPage" class="fixed inset-0 z-50 flex items-center justify-center login-screen">
+        <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md">
+            <div class="text-center mb-8">
+                <i class="fa-solid fa-layer-group text-5xl text-blue-600 mb-4"></i>
+                <h1 class="text-2xl font-bold text-slate-800">Logic ERP Solution</h1>
+                <p class="text-slate-500">সফটওয়্যারে প্রবেশ করুন</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">কোম্পানির নাম</label>
+                    <input type="text" id="companyInput" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="কোম্পানির নাম লিখুন">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">ইউজার নেম</label>
+                    <input type="text" id="userInput" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="আপনার নাম">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">পাসওয়ার্ড</label>
+                    <input type="password" id="passInput" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="••••••••">
+                </div>
+                <button onclick="handleLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition">লগইন করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- মেইন অ্যাপ্লিকেশন ইন্টারফেস -->
+    <div id="mainApp" class="hidden flex h-screen overflow-hidden">
+        
+        <!-- সাইডবার (Hide Menu) -->
+        <div id="sidebar" class="sidebar bg-slate-800 text-white flex flex-col">
+            <div class="p-6 border-b border-slate-700 flex items-center gap-3">
+                <i class="fa-solid fa-database text-blue-400"></i>
+                <span class="font-bold text-lg">Main Menu</span>
+            </div>
+            <nav class="flex-1 p-4 space-y-2">
+                <a href="#" class="flex items-center gap-3 p-3 rounded bg-blue-600 text-white"><i class="fa-solid fa-gauge"></i> ড্যাশবোর্ড</a>
+                <a href="#" class="flex items-center gap-3 p-3 rounded hover:bg-slate-700 transition"><i class="fa-solid fa-boxes-stacked"></i> ইনভেন্টরি</a>
+                <a href="#" class="flex items-center gap-3 p-3 rounded hover:bg-slate-700 transition"><i class="fa-solid fa-file-invoice"></i> রিপোর্টস</a>
+                <a href="#" class="flex items-center gap-3 p-3 rounded hover:bg-slate-700 transition"><i class="fa-solid fa-gears"></i> সেটিংস</a>
+                <button onclick="logout()" class="w-full flex items-center gap-3 p-3 rounded hover:bg-red-600 transition mt-10 text-red-400 hover:text-white"><i class="fa-solid fa-right-from-bracket"></i> লগআউট</button>
+            </nav>
+        </div>
+
+        <!-- মেইন কন্টেন্ট এলাকা -->
+        <div class="flex-1 flex flex-col">
+            <!-- টপ হেডার -->
+            <header class="bg-white border-b px-6 py-3 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleSidebar()" class="text-slate-600 hover:text-blue-600"><i class="fa-solid fa-bars text-xl"></i></button>
+                    <h2 id="displayCompany" class="text-xl font-bold text-slate-700">কোম্পানির নাম</h2>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <p id="displayUser" class="text-sm font-bold text-slate-800">User Name</p>
+                        <p class="text-xs text-slate-500">সিস্টেম অ্যাডমিন</p>
+                    </div>
+                    <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ফিল্টার এবং ড্যাশবোর্ড কন্টেন্ট -->
+            <main class="p-6 flex-1 overflow-auto">
+                <!-- ERP ফিল্টার সেকশন -->
+                <div class="bg-white p-4 rounded-lg shadow-sm border mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 block mb-1">LC Comp.</label>
+                        <select class="w-full border p-2 rounded text-sm outline-none bg-slate-50">
+                            <option>সব কোম্পানি</option>
+                            <option>FootMark Ltd.</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 block mb-1">Location</label>
+                        <select class="w-full border p-2 rounded text-sm outline-none bg-slate-50">
+                            <option>Dhaka Factory</option>
+                            <option>Savar Office</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 block mb-1">Module</label>
+                        <select class="w-full border p-2 rounded text-sm outline-none bg-slate-50">
+                            <option>Inventory</option>
+                            <option>Gate Pass</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button class="bg-blue-600 text-white px-6 py-2 rounded text-sm font-bold hover:bg-blue-700 w-full"><i class="fa-solid fa-magnifying-glass mr-2"></i> ডাটা খুঁজুন</button>
+                    </div>
+                </div>
+
+                <!-- ডাটা এন্ট্রি এবং টেবিল -->
+                <div class="bg-white rounded-lg shadow-sm border overflow-hidden">
+                    <div class="p-4 border-b bg-slate-50 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-700">ইনভেন্টরি গেট পাস লিস্ট</h3>
+                        <button onclick="addNewData()" class="bg-emerald-500 text-white px-4 py-2 rounded text-xs font-bold hover:bg-emerald-600 transition"><i class="fa-solid fa-plus mr-1"></i> নতুন এন্ট্রি</button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider border-b">তারিখ</th>
+                                    <th class="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider border-b">রেফারেন্স নং</th>
+                                    <th class="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider border-b">বিবরণ</th>
+                                    <th class="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider border-b">পরিমাণ</th>
+                                    <th class="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider border-b">অবস্থা</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTableBody" class="divide-y divide-slate-100">
+                                <!-- জাভাস্ক্রিপ্ট দিয়ে ডাটা আসবে -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // অটো সেভ লজিক: কোম্পানির নাম ও ইউজার নেম সেভ থাকবে
+        window.onload = function() {
+            const savedCompany = localStorage.getItem('erp_company');
+            const savedUser = localStorage.getItem('erp_user');
+
+            if (savedCompany && savedUser) {
+                document.getElementById('companyInput').value = savedCompany;
+                document.getElementById('userInput').value = savedUser;
+            }
+            renderTable();
+        };
+
+        function handleLogin() {
+            const company = document.getElementById('companyInput').value;
+            const user = document.getElementById('userInput').value;
+            const pass = document.getElementById('passInput').value;
+
+            if (!company || !user || !pass) {
+                alert("সবগুলো তথ্য সঠিকভাবে পূরণ করুন!");
+                return;
+            }
+
+            // পাসওয়ার্ড সেভ হবে না, কিন্তু ইউজার ও কোম্পানি সেভ হবে
+            localStorage.setItem('erp_company', company);
+            localStorage.setItem('erp_user', user);
+
+            // লগইন পেজ হাইড করে মেইন অ্যাপ দেখানো
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainApp').classList.remove('hidden');
+            
+            document.getElementById('displayCompany').innerText = company;
+            document.getElementById('displayUser').innerText = user;
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('closed');
+        }
+
+        function logout() {
+            // লগআউট করলেও ইউজার ও কোম্পানি নাম ইনপুট ফিল্ডে থাকবে কিন্তু ড্যাশবোর্ড বন্ধ হবে
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('passInput').value = ""; // পাসওয়ার্ড ক্লিয়ার
+        }
+
+        // ডামি ডাটা রেন্ডার করা (আপনার ERP স্টাইলে)
+        const mockData = [
+            { date: "০৪/০৩/২০২৬", ref: "GP-2026-001", desc: "কাঁচামাল ডেলিভারি", qty: "৫০০ কেজি", status: "Inward" },
+            { date: "০৩/০৩/২০২৬", ref: "GP-2026-002", desc: "প্যাকিং বক্স", qty: "১২০০ পিস", status: "Outward" },
+            { date: "০২/০৩/২০২৬", ref: "GP-2026-003", desc: "অফিস স্টেশনারি", qty: "৫০ বক্স", status: "Inward" }
+        ];
+
+        function renderTable() {
+            const tbody = document.getElementById('dataTableBody');
+            tbody.innerHTML = mockData.map(item => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="px-6 py-4 text-sm text-slate-600">${item.date}</td>
+                    <td class="px-6 py-4 text-sm font-bold text-blue-600">${item.ref}</td>
+                    <td class="px-6 py-4 text-sm text-slate-600">${item.desc}</td>
+                    <td class="px-6 py-4 text-sm text-slate-600">${item.qty}</td>
+                    <td class="px-6 py-4 text-sm">
+                        <span class="px-2 py-1 ${item.status === 'Inward' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'} rounded-full text-xs font-bold">
+                            ${item.status}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function addNewData() {
+            // এখানে আপনি নতুন ডাটা এন্ট্রি করার ফর্ম বা লজিক যোগ করতে পারেন
+            const newRef = "GP-2026-" + Math.floor(Math.random() * 1000);
+            mockData.unshift({ 
+                date: new Date().toLocaleDateString('bn-BD'), 
+                ref: newRef, 
+                desc: "নতুন অনলাইন এন্ট্রি", 
+                qty: "১০০ পিস", 
+                status: "Inward" 
+            });
+            renderTable();
+        }
+    </script>
+</body>
+</html>
+
